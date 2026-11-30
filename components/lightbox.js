@@ -17,5 +17,12 @@ function step(d){k=(k+d+list.length)%list.length;show()}
 function close(){lb.classList.remove("open");document.documentElement.style.overflow="";if(last&&last.focus)last.focus()}
 function open(imgs,i){if(!lb)build();list=[...imgs];k=Math.max(0,i||0);lb.classList.toggle("one",list.length<2);last=document.activeElement;show();lb.classList.add("open");document.documentElement.style.overflow="hidden";lb.querySelector(".lb-x").focus()}
 function attach(imgs){const a=[...imgs];a.forEach((x,i)=>x.addEventListener("click",()=>open(a,i)))}
-window.PhiladLightbox={open,attach};
+// галерея з понад 10 фото: показуємо 10, на десятому — «+N»; решту видно в лайтбоксі (стилі — components/gallery.css)
+const MAXG=10;
+function gallery(root){(root||document).querySelectorAll(".gal:not([data-g])").forEach(g=>{g.dataset.g="1";
+  const ps=[...g.querySelectorAll(".pic")];if(ps.length<=MAXG)return;
+  ps.slice(MAXG).forEach(p=>p.classList.add("gal-hide"));
+  const l=ps[MAXG-1];l.classList.add("gal-more");l.dataset.more="+"+(ps.length-MAXG)})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>gallery());else gallery();
+window.PhiladLightbox={open,attach,gallery};
 })();

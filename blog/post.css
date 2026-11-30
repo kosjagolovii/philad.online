@@ -1,3 +1,4 @@
+@import url("../components/gallery.css");
 /* СТОРІНКА ЗАПИСУ (стаття, свідоцтво, відео, подія) — ОДИН файл для блогу, відеобібліотеки й архіву подій.
    Підключається разом із blog/base.css; текст і кольори — з UI-кіта (site/ui-kit/tokens.css):
      заголовок запису H2 · заголовки в тексті H3 / T1 · основний текст B1 (читання) · мітки T3 · дати й підписи T2.
@@ -50,9 +51,7 @@
 .verse cite{display:block;margin-top:.8em;font:var(--t3-weight) var(--t3-size)/var(--t3-lh) var(--font);letter-spacing:var(--t3-track);font-style:normal;text-transform:uppercase;color:var(--mute)}
 .bul{margin:.2em 0 1.3em;padding:0 0 0 1.3em;display:grid;gap:.5em}
 .bul li{padding-left:.2em}.bul li::marker{color:var(--mute);font-weight:700}
-.pic{margin:1.8em 0}.pic img{display:block;width:auto;height:auto;max-width:100%;max-height:70vh;margin-inline:auto;border-radius:20px}
-.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:1.8em 0}
-.gal .pic{margin:0}.gal .pic img{width:100%;max-height:none;height:100%;aspect-ratio:4/3;object-fit:cover}
+/* .pic / .gal (одиночне фото і галерея) — спільний components/gallery.css */
 
 /* відео: кадр і кнопка, плеєр вантажиться після натискання */
 .vid{margin:1.8em 0;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000}
@@ -110,7 +109,7 @@
 @media (max-width:720px){
   .pg{padding-top:112px;gap:64px}
   .hd{margin-bottom:40px}.hero,.hero.vid{margin-bottom:40px}
-  .verse{padding-left:16px}.yt-b{width:64px;height:64px}.gal{grid-template-columns:minmax(0,1fr)}
+  .verse{padding-left:16px}.yt-b{width:64px;height:64px}
   .pn{grid-template-columns:minmax(0,1fr)}.pn a:last-child{text-align:left}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

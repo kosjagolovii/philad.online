@@ -33,8 +33,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="components/site.js"></script>
 <link rel="stylesheet" href="ui-kit/tokens.css">
+<link rel="stylesheet" href="components/gallery.css">
+<link rel="stylesheet" href="components/lightbox.css">
 <script src="min/data.js"></script>
 <script src="min/pages.js"></script>
+<script src="components/lightbox.js"></script>
+<script src="components/join-form.js"></script>
 <style>
 /* Сторінка служіння — один шаблон для всіх служінь: ministry.html#<id>.
    Шість варіантів першого екрана для порівняння: #sunday-school (A) · -b · -c · -d · -e · -f.
@@ -274,6 +278,11 @@ button,input,textarea{font:inherit;color:inherit}
 .m-body ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .m-body li{position:relative;padding-left:22px}
 .m-body li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+/* іконки соцмереж у тексті служіння — ті самі svg, що у футері (b9/*.svg, кремові), на темному колі */
+.m-soc{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.m-soc a{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--ink);transition:scale .35s cubic-bezier(.2,.7,.2,1),background .25s}
+.m-soc a:hover{scale:1.1;background:var(--teal-ink)}
+.m-soc img{width:34px;height:34px;display:block}.m-soc img.s{width:26px;height:26px}
 .m-body blockquote{margin:6px 0;padding:6px 0 6px 22px;border-left:3px solid var(--teal);font:var(--h3-weight) var(--h3-size)/var(--h3-lh) var(--font);letter-spacing:var(--h3-track);color:var(--ink)}
 .m-empty{max-width:560px;margin:0;text-align:center;font:var(--t2-weight) var(--t2-size)/var(--t2-lh) var(--font);letter-spacing:var(--t2-track);color:var(--grey)}
 
@@ -696,7 +705,11 @@ function parse(){
 
 /* ---------- K · L · M : own markup ---------- */
 let newEl=null,fx=[];
-const itemHTML=(t,x)=>t==="h3"?`<h4 class="h3">${esc(x)}</h4>`:t==="ul"?`<ul>${x.map(i=>`<li>${linkify(i)}</li>`).join("")}</ul>`:t==="q"?`<blockquote>${linkify(x)}</blockquote>`:`<p>${linkify(x)}</p>`;
+const galHTML=(x,n)=>`<div class="gal">${x.map(u=>`<figure class="pic"><img src="${esc(u)}" alt="${esc(n||"")}" loading="lazy"></figure>`).join("")}</div>`;
+const socHTML=x=>`<div class="m-soc">${x.map(([n,h,i])=>`<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(n)}" data-no-u><img${i==="telegram"?' class="s"':""} src="b9/${esc(i)}.svg" alt="" width="44" height="44"></a>`).join("")}</div>`;
+// кнопка «Написати», що відкриває вікно зв’язку (components/join-form.js): ["write",{label,title,text,ministry,ministryName,subject}]
+const writeHTML=x=>`<p><a class="lbtn" href="#" role="button" data-no-u data-write="${esc(JSON.stringify(x))}">${esc(x.label||"Написати")}</a></p>`;
+const itemHTML=(t,x)=>t==="write"?writeHTML(x):t==="soc"?socHTML(x):t==="gal"?galHTML(x):t==="h3"?`<h4 class="h3">${esc(x)}</h4>`:t==="ul"?`<ul>${x.map(i=>`<li>${linkify(i)}</li>`).join("")}</ul>`:t==="q"?`<blockquote>${linkify(x)}</blockquote>`:`<p>${linkify(x)}</p>`;
 function chapters(pg){const out=[];let c=null;(pg.body||[]).forEach(([t,x])=>{if(t==="h"){c={t:x,h:""};out.push(c)}else{if(!c){c={t:"",h:""};out.push(c)}c.h+=itemHTML(t,x)}});return out}
 const crumbsHTML=n=>`<ol class="m-crumbs nw-crumbs" aria-label="Ви тут"><li><a href="/" data-no-u>Головна</a></li><li><a href="/sluzhinnya/" data-no-u>Служіння</a></li><li aria-current="page">${esc(n)}</li></ol>`;
 const two=n=>String(n).padStart(2,"0");
@@ -791,10 +804,14 @@ function render(){
     else if(t==="h3")body.insertAdjacentHTML("beforeend",`<h4 class="h3">${esc(x)}</h4>`);
     else if(t==="ul")body.insertAdjacentHTML("beforeend",`<ul>${x.map(i=>`<li>${linkify(i)}</li>`).join("")}</ul>`);
     else if(t==="q")body.insertAdjacentHTML("beforeend",`<blockquote>${linkify(x)}</blockquote>`);
+    else if(t==="write")body.insertAdjacentHTML("beforeend",writeHTML(x));
+    else if(t==="soc")body.insertAdjacentHTML("beforeend",socHTML(x));
+    else if(t==="gal")body.insertAdjacentHTML("beforeend",galHTML(x,m.name));
     else if(t==="btn")body.insertAdjacentHTML("beforeend",`<p><a class="lbtn" href="${esc(x[1])}" target="_blank" rel="noopener" data-no-u>${esc(x[0])}</a></p>`);
     else body.insertAdjacentHTML("beforeend",`<p>${linkify(x)}</p>`);
   });
   body.hidden=!(pg.body&&pg.body.length);$("mEmpty").hidden=!body.hidden;
+  if(window.PhiladLightbox){PhiladLightbox.gallery(body);PhiladLightbox.attach(body.querySelectorAll(".gal img"))}
   // other ministries of the same direction
   const rel=MIN.filter(x=>x.id!==m.id&&x.cat===m.cat).slice(0,3);
   const more=rel.length?rel:MIN.filter(x=>x.id!==m.id).slice(0,3);
@@ -820,6 +837,8 @@ function render(){
   watch();
 }
 addEventListener("hashchange",()=>{if(window.MIN_ID||location.hash==="#mApply")return;render();scrollTo(0,0)});
+$("mBody").addEventListener("click",e=>{const a=e.target.closest("[data-write]");if(!a)return;e.preventDefault();
+  let c={};try{c=JSON.parse(a.dataset.write)}catch(_){}JoinForm.open(c,a)});
 $("mCta").addEventListener("click",e=>{e.preventDefault();$("mApply").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
   setTimeout(()=>$("fName").focus({preventScroll:true}),500)});
 
