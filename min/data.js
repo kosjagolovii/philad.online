@@ -51,6 +51,7 @@ window.PHILAD_MIN=[
   {id:"think",lead:"Анатолій Фещенко",leadRole:"Лідер служіння",leadNote:"Старший пастор",leadPhoto:"min/leaders/feshchenko-think.webp",name:"«Думай глибше»",cat:"faith",text:"Інтелектуальна платформа: лекції і дискусії про віру, науку, культуру та складні питання."},
   {id:"first-steps",lead:"Олексій Вольвачев",leadRole:"Лідер служіння",leadNote:"Диякон",leadPhoto:"min/leaders/volvachev.webp",name:"Перші кроки з Богом",cat:"faith",text:"Особливі зустрічі для тих, хто робить перші кроки з Богом, хоче прийняти водне хрещення або дізнатися більше про основи віри — у дружній атмосфері колективних обговорень."},
   {id:"baptism",lead:"Олексій Вольвачев",leadRole:"Лідер служіння",leadNote:"Диякон",leadPhoto:"min/leaders/volvachev.webp",name:"Підготовка до водного хрещення",cat:"faith",text:"Курс для тих, хто вирішив прийняти водне хрещення: основи віри, Писання і сенс хрещення."},
+  {id:"pastoral-care",lead:"Володимир Павлов",leadRole:"Лідер служіння",leadNote:"Диякон",leadPhoto:"min/leaders/pavlov.webp",name:"Душеопіка",cat:"faith",applyTitle:"Потрібен духовний наставник",text:"Якщо вам потрібен духовний наставник, залиште свої дані, і ми вам напишемо."},
   {id:"films",lead:"Софія Головій",leadRole:"Лідерка служіння",leadPhoto:"min/leaders/sofiia.webp",name:"Philad Films",cat:"team",text:"Знімаємо фільми та історії про віру і людей нашої церкви."}
 ];
 

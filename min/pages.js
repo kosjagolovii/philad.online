@@ -80,6 +80,11 @@ worship:{src:"https://philad.org/project/proslavlennya/",
   ["p","Стежте за оголошеннями під час церковних зібрань та анонсами на сторінках нашої церкви в соціальних мережах. Приходьте та запрошуйте друзів!"],
   ["gal",["min/gallery/family-nights/1.webp","min/gallery/family-nights/2.webp","min/gallery/family-nights/3.webp","min/gallery/family-nights/4.webp","min/gallery/family-nights/5.webp","min/gallery/family-nights/6.webp","min/gallery/family-nights/7.webp"]]
  ]},
+"pastoral-care":{
+ body:[
+  ["p","Душеопіка — це духовна підтримка поруч: коли важко, з’являються запитання про віру або просто хочеться поговорити й помолитися з людиною, яка може підтримати."],
+  ["p","Наставник вислухає, підтримає та допоможе зробити наступний крок у стосунках з Богом."]
+ ]},
 "kids-choir":{src:"https://philad.org/project/proslavlennya/",
  facts:[["«Левитики»","3–6 років · 18 дітей"],["Дитячий хор","7–12 років"]],
  body:[
