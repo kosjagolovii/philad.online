@@ -271,6 +271,9 @@ button,input,textarea{font:inherit;color:inherit}
 
 .m-body{width:100%;max-width:720px;display:grid;gap:18px;font:var(--t1-weight) var(--t1-size)/var(--t1-lh) var(--font);letter-spacing:var(--t1-track);color:rgba(20,20,20,.78)}
 .m-body p{margin:0}
+.m-body .m-fig{margin:6px 0;display:grid;gap:12px}
+.m-body .m-fig img{display:block;width:100%;height:auto;border-radius:20px;cursor:zoom-in}
+.m-body .m-fig figcaption{font:var(--t2-weight) var(--t2-size)/var(--t2-lh) var(--font);letter-spacing:var(--t2-track);opacity:.65}
 .m-body a:not(.lbtn){color:inherit;overflow-wrap:anywhere}   /* кнопка .lbtn лишається зі своїм кольором тексту */
 .m-body .h{margin:34px 0 0;font:var(--h2s-weight) var(--h2s-size)/var(--h2s-lh) var(--font);letter-spacing:var(--h2s-track);color:var(--ink);text-wrap:balance}
 .m-body .h3{margin:18px 0 0;font:var(--h3-weight) var(--h3-size)/var(--h3-lh) var(--font);letter-spacing:var(--h3-track);color:var(--ink)}
@@ -706,6 +709,7 @@ function parse(){
 /* ---------- K · L · M : own markup ---------- */
 let newEl=null,fx=[];
 const galHTML=(x,n)=>`<div class="gal">${x.map(u=>`<figure class="pic"><img src="${esc(u)}" alt="${esc(n||"")}" loading="lazy"></figure>`).join("")}</div>`;
+const figHTML=x=>`<figure class="m-fig"><img src="${esc(x[0])}" alt="${esc(x[1]||"")}" loading="lazy">${x[1]?`<figcaption>${esc(x[1])}</figcaption>`:""}</figure>`;
 const socHTML=x=>`<div class="m-soc">${x.map(([n,h,i])=>`<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(n)}" data-no-u><img${i==="telegram"?' class="s"':""} src="b9/${esc(i)}.svg" alt="" width="44" height="44"></a>`).join("")}</div>`;
 // кнопка «Написати», що відкриває вікно зв’язку (components/join-form.js): ["write",{label,title,text,ministry,ministryName,subject}]
 const writeHTML=x=>`<p><a class="lbtn" href="#" role="button" data-no-u data-write="${esc(JSON.stringify(x))}">${esc(x.label||"Написати")}</a></p>`;
@@ -807,11 +811,12 @@ function render(){
     else if(t==="write")body.insertAdjacentHTML("beforeend",writeHTML(x));
     else if(t==="soc")body.insertAdjacentHTML("beforeend",socHTML(x));
     else if(t==="gal")body.insertAdjacentHTML("beforeend",galHTML(x,m.name));
+    else if(t==="fig")body.insertAdjacentHTML("beforeend",figHTML(x,m.name));
     else if(t==="btn")body.insertAdjacentHTML("beforeend",`<p><a class="lbtn" href="${esc(x[1])}" target="_blank" rel="noopener" data-no-u>${esc(x[0])}</a></p>`);
     else body.insertAdjacentHTML("beforeend",`<p>${linkify(x)}</p>`);
   });
   body.hidden=!(pg.body&&pg.body.length);$("mEmpty").hidden=!body.hidden;
-  if(window.PhiladLightbox){PhiladLightbox.gallery(body);PhiladLightbox.attach(body.querySelectorAll(".gal img"))}
+  if(window.PhiladLightbox){PhiladLightbox.gallery(body);PhiladLightbox.attach(body.querySelectorAll(".gal img"));PhiladLightbox.attach(body.querySelectorAll(".m-fig img"))}
   // other ministries of the same direction
   const rel=MIN.filter(x=>x.id!==m.id&&x.cat===m.cat).slice(0,3);
   const more=rel.length?rel:MIN.filter(x=>x.id!==m.id).slice(0,3);
@@ -825,7 +830,7 @@ function render(){
   });
   // the form is for this ministry
   const g=G||!v;
-  $("mApplyT").textContent=g?"Хочете доєднатись до служіння?":"Хочу служити: "+m.name;
+  $("mApplyT").textContent=m.applyTitle||(g?"Хочете доєднатись до служіння?":"Хочу служити: "+m.name);
   $("mApplyP").textContent=g?"Або можливо у вас є пропозиції чи побажання. Заповніть форму і ми з вами зв’яжемося":"Залиште заявку — лідер служіння зв’яжеться з вами й розкаже, як долучитися.";
   $("fName").placeholder=g?"Ваше ім’я":"Як до вас звертатись";
   $("fContact").placeholder=g?"Номер телефону або пошта":"+380… або name@mail.com";

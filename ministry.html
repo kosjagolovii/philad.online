@@ -805,7 +805,7 @@ function render(){
   });
   // the form is for this ministry
   const g=G||!v;
-  $("mApplyT").textContent=g?"Хочете доєднатись до служіння?":"Хочу служити: "+m.name;
+  $("mApplyT").textContent=m.applyTitle||(g?"Хочете доєднатись до служіння?":"Хочу служити: "+m.name);
   $("mApplyP").textContent=g?"Або можливо у вас є пропозиції чи побажання. Заповніть форму і ми з вами зв’яжемося":"Залиште заявку — лідер служіння зв’яжеться з вами й розкаже, як долучитися.";
   $("fName").placeholder=g?"Ваше ім’я":"Як до вас звертатись";
   $("fContact").placeholder=g?"Номер телефону або пошта":"+380… або name@mail.com";
