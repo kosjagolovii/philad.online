@@ -132,12 +132,10 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--red);cursor
 #flip,#roll,#count{position:absolute;inset:0}
 #roll{overflow-y:scroll;overflow-anchor:none;scrollbar-width:none;outline:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:contain}
 #roll::-webkit-scrollbar{display:none}
-#words{position:relative;margin-inline:auto;font-weight:600;overflow-wrap:break-word;will-change:transform;user-select:none;-webkit-user-select:none}
+#words{position:relative;margin-inline:auto;font-weight:600;overflow-wrap:break-word;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #words p{margin:0 0 .45em}#words p:last-child{margin:0}
 #words .h{color:var(--cue);font-size:.6em}
 #words .c{color:var(--cue);font-weight:500}
-#stage:not(.run) .w{cursor:pointer}
-@media(hover:hover){#stage:not(.run) .w:hover{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em}}
 .shade{position:absolute;inset-inline:0;pointer-events:none;opacity:.64}
 #s1{background:linear-gradient(var(--sb) calc(100% - var(--lh)*.5),transparent);top:0;height:max(0px,calc(var(--eye) - var(--lh)*.6))}#s2{background:linear-gradient(transparent,var(--sb) calc(var(--lh)*.8));top:calc(var(--eye) + var(--lh)*1.2);bottom:0}
 .mark{position:absolute;top:var(--eye);width:0;height:0;border:11px solid transparent;margin-top:-11px;pointer-events:none}
@@ -155,11 +153,9 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--red);cursor
 #hint{position:absolute;left:16px;top:12px;max-width:min(400px,calc(100% - 190px));margin:0;padding:4px 10px;border-radius:10px;background:#333;font-size:13px;line-height:1.35;color:#fff;min-height:44px;display:flex;align-items:center;pointer-events:none}
 #top,.fade,.keep,#hint{transition:opacity .25s}
 .run #hint{opacity:0}
-.idle #top,.idle .fade{opacity:0;pointer-events:none}
+.idle #top,.idle .fade,.idle .keep,.idle #hint{opacity:0;pointer-events:none}
 .idle #bar{background:transparent;pointer-events:none}
-.idle .keep{opacity:.5;pointer-events:auto}
 .idle{cursor:none}
-.imm.idle .keep,.imm.idle #hint{opacity:0;pointer-events:none}
 body.on{background:#000}body.on.paper{background:#fff}
 #sheet{position:absolute;right:0;top:0;bottom:0;width:340px;background:var(--bg);color:var(--ink);padding:12px 20px 24px;overflow-y:auto;z-index:2}
 #sheet>div:first-child{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px;margin-bottom:8px}
@@ -184,7 +180,7 @@ body.on{background:#000}body.on.paper{background:#fff}
   <i class="mark l"></i><i class="mark r"></i>
   <div id="count" hidden></div>
  </div>
- <p id="hint">Прогорни або торкнися слова, з якого почати</p>
+ <p id="hint">Торкнись екрана — старт. Утримуй слово, щоб почати з нього</p>
  <div id="top">
   <button class="ico" id="full" aria-label="На весь екран" title="На весь екран"><svg><use href="#i-full"/></svg></button>
   <button class="ico" id="set" aria-label="Налаштування" title="Налаштування"><svg><use href="#i-set"/></svg></button>
@@ -224,7 +220,7 @@ const SAMPLE=`# Приклад: як це працює
 Після позначки паузи текст зупиняється сам і за три секунди їде далі. Можна встигнути вдихнути або показати щось у кадрі.
 
 # Якщо збився
-Прогорни текст пальцем або коліщатком до потрібного місця. Або постав на паузу й торкнися слова, з якого хочеш продовжити.
+Прогорни текст пальцем або коліщатком до потрібного місця. Або постав на паузу й утримуй палець на слові, з якого хочеш продовжити.
 
 [усміхнися]
 
@@ -234,6 +230,7 @@ const SAMPLE=`# Приклад: як це працює
 const S=Object.assign({wpm:120,size:innerWidth<760?42:80,eye:30,width:innerWidth<760?90:76,lead:1.35,tone:'white',align:'left',count:'3',focus:true,mx:false,my:false},load('suflior.set',{}));
 let docs=load('suflior.docs',null);
 if(!Array.isArray(docs)||!docs.length)docs=[{id:1,text:SAMPLE,at:0}];
+docs.forEach(d=>{d.text=d.text.replace('Або постав на паузу й торкнися слова, з якого хочеш продовжити.','Або постав на паузу й утримуй палець на слові, з якого хочеш продовжити.')});
 let cur=docs.find(d=>d.id===load('suflior.cur',0))||docs[0];
 const saveDocs=()=>{save('suflior.docs',docs);save('suflior.cur',cur.id)};
 
@@ -348,7 +345,7 @@ function play(){
   if(pos>=max-1){put(0);mark();fresh=true;spent=0}
   sheet(false);playing=true;glide=null;holdTill=0;
   if(fresh&&+S.count){counting=+S.count;$('count').className='';$('count').textContent=counting;$('count').hidden=false}
-  fresh=false;icon();busy();
+  fresh=false;icon();hide();
 }
 function pause(){playing=false;if(counting>0)fresh=true;counting=0;wait=0;$('count').hidden=true;icon();busy();cur.at=anchor;saveDocs()}
 const toggle=()=>playing?pause():play();
@@ -364,10 +361,13 @@ let idle;
 let manual=false,declined=false,imm=false;
 const mq=matchMedia('(orientation:landscape) and (pointer:coarse)');
 const land=()=>mq.matches&&(screen.orientation?.type||'landscape').startsWith('landscape');
+/* Під час руху кнопки сховані, на паузі видимі. busy() показує їх, а під час руху ще й ховає знову */
 function busy(ms){
   stage.classList.remove('idle');clearTimeout(idle);
-  if(playing||imm)idle=setTimeout(()=>{if((playing||imm)&&$('sheet').hidden)stage.classList.add('idle')},ms||(imm?(playing?1000:3000):2200));
+  if(playing||ms)idle=setTimeout(()=>{if((playing||imm)&&$('sheet').hidden)stage.classList.add('idle')},ms||(imm?1000:2200));
 }
+let quiet=0;
+function hide(){clearTimeout(idle);stage.classList.add('idle');quiet=performance.now()+600}
 const native=()=>{if(document.fullscreenEnabled&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})};
 const unnative=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 function immerse(){
@@ -401,13 +401,24 @@ roll.addEventListener('scroll',()=>{
   pos=clamp(v,0,max);expect=v;words.style.transform='';mark();moved();
   holdTill=performance.now()+350;
 });
-roll.addEventListener('click',e=>{
+/* дотик — старт або пауза; довге натискання на слово — почати з нього */
+let press=0,held=false;
+const drop=()=>clearTimeout(press);
+const near=(x,y)=>{let b,d=1e9;for(const s of spans){const q=s.getBoundingClientRect(),k=Math.abs(q.top+q.height/2-y)*4+Math.max(q.left-x,x-q.right,0);if(k<d){d=k;b=s}}return b};
+roll.addEventListener('pointerdown',e=>{
+  held=false;drop();const x=e.clientX,y=e.clientY;
+  if(!playing&&spans.length&&e.button===0)press=setTimeout(()=>{held=true;to((e.target.closest('.w')||near(x,y)).i);busy()},450);
+  roll.onpointermove=m=>{if(Math.hypot(m.clientX-x,m.clientY-y)>10)drop()};
+});
+for(const e of['pointerup','pointercancel','scroll'])roll.addEventListener(e,drop);
+roll.addEventListener('contextmenu',e=>e.preventDefault());
+roll.addEventListener('click',()=>{
+  if(held){held=false;return}
   if(imm&&!declined)native();
-  if(playing)return pause();
-  if(imm&&stage.classList.contains('idle'))return busy();
-  busy();const w=e.target.closest('.w');if(w)to(w.i)});
-stage.addEventListener('pointermove',e=>e.pointerType==='mouse'&&busy());
-stage.addEventListener('pointerdown',()=>{if(!(imm&&stage.classList.contains('idle')))busy()});
+  toggle();
+});
+stage.addEventListener('pointermove',e=>e.pointerType==='mouse'&&playing&&performance.now()>quiet&&busy());
+$('bar').addEventListener('pointerdown',()=>busy());
 $('bar').addEventListener('focusin',()=>busy());$('top').addEventListener('focusin',()=>busy());
 $('seek').addEventListener('input',e=>{glide=null;put(e.target.value/1000*max);mark();moved()});
 $('play').onclick=toggle;
@@ -464,7 +475,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();return $('sheet').hidden?leave():sheet(false)}
   if(inp&&(t.id==='fit'||t.type==='checkbox'||/^(Arrow|Home|End|Page)/.test(e.key)))return;
   if(e.code==='Space'||e.key==='Enter'){if(t.matches?.('button'))return;e.preventDefault();if(!e.repeat)toggle();return}
-  const f={ArrowUp:()=>set('wpm',S.wpm+5),ArrowDown:()=>set('wpm',S.wpm-5),ArrowLeft:()=>para(-1),ArrowRight:()=>para(1),PageUp:()=>para(-1),PageDown:()=>para(1),Home:()=>$('home').onclick(),KeyM:()=>set('mx',!S.mx),KeyF:full,KeyB:toggle,Period:toggle,Equal:()=>set('size',S.size+4),NumpadAdd:()=>set('size',S.size+4),Minus:()=>set('size',S.size-4),NumpadSubtract:()=>set('size',S.size-4)};
+  const f={ArrowUp:()=>{set('wpm',S.wpm+5);busy()},ArrowDown:()=>{set('wpm',S.wpm-5);busy()},ArrowLeft:()=>para(-1),ArrowRight:()=>para(1),PageUp:()=>para(-1),PageDown:()=>para(1),Home:()=>$('home').onclick(),KeyM:()=>set('mx',!S.mx),KeyF:full,KeyB:toggle,Period:toggle,Equal:()=>set('size',S.size+4),NumpadAdd:()=>set('size',S.size+4),Minus:()=>set('size',S.size-4),NumpadSubtract:()=>set('size',S.size-4)};
   const go=f[e.key]||f[e.code];if(go){e.preventDefault();go()}
 });
 $('side').append($('panel'));
